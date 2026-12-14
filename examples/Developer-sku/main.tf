@@ -57,7 +57,7 @@ resource "azapi_resource" "rg" {
 
 module "virtualnetwork" {
   source  = "Azure/avm-res-network-virtualnetwork/azurerm"
-  version = "= 0.22.2"
+  version = "0.23.0"
 
   location         = azapi_resource.rg.location
   parent_id        = azapi_resource.rg.id
