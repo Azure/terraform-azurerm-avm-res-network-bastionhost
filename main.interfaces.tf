@@ -132,6 +132,8 @@ resource "azapi_resource" "role_assignments" {
   ignore_null_property = true
   # ARM rejects an in-place change of these members, so a change replaces the assignment
   # with the configured name: a new derived GUID unless `name` is pinned.
+  # The role uses the caller's input, not the subscription-qualified ID sent in the body, so an
+  # assignment created from a tenant-level ID keeps the value already in state and is not replaced.
   replace_triggers_external_values = {
     principal_id                           = lower(var.role_assignments[each.key].principal_id)
     role_definition_id_or_name             = lower(var.role_assignments[each.key].role_definition_id_or_name)

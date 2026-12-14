@@ -2,11 +2,17 @@ locals {
   role_definition_ids_by_name = length(data.azapi_resource_list.role_definitions) == 0 ? {} : {
     for role in data.azapi_resource_list.role_definitions[0].output.results : lower(role.role_name) => role.id...
   }
+  # Azure stores a tenant-level role definition ID (`/providers/Microsoft.Authorization/roleDefinitions/<guid>`)
+  # qualified with the subscription of the assignment scope. Sending that form keeps the refreshed
+  # `roleDefinitionId` equal to the configured one, so `replace_triggers_refs` does not replace the assignment.
+  # Only that exact prefix is qualified; management group and other scoped IDs pass through unchanged.
+  role_assignment_subscription_id = provider::azapi::parse_resource_id("Microsoft.Resources/resourceGroups", var.parent_id).subscription_id
   resolved_role_assignments = {
     for key, assignment in var.role_assignments : key => merge(assignment, {
-      role_definition_id_or_name = strcontains(lower(assignment.role_definition_id_or_name), "/providers/microsoft.authorization/roledefinitions/") ? assignment.role_definition_id_or_name : try(
-        local.role_definition_ids_by_name[lower(assignment.role_definition_id_or_name)][0],
-        assignment.role_definition_id_or_name
+      role_definition_id_or_name = (
+        startswith(lower(assignment.role_definition_id_or_name), "/providers/microsoft.authorization/roledefinitions/") ? "/subscriptions/${local.role_assignment_subscription_id}${assignment.role_definition_id_or_name}" :
+        strcontains(lower(assignment.role_definition_id_or_name), "/providers/microsoft.authorization/roledefinitions/") ? assignment.role_definition_id_or_name :
+        try(local.role_definition_ids_by_name[lower(assignment.role_definition_id_or_name)][0], assignment.role_definition_id_or_name)
       )
     })
   }

@@ -108,6 +108,59 @@ run "resolves_role_names_case_insensitively" {
   }
 }
 
+run "qualifies_tenant_level_role_ids_with_the_parent_subscription" {
+  command = apply
+
+  # A subscription that differs from the provider's, so the prefix must come from `parent_id`.
+  variables {
+    parent_id = "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-test"
+    role_assignments = {
+      tenant = {
+        role_definition_id_or_name = "/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7"
+        principal_id               = "00000000-0000-0000-0000-000000000004"
+      }
+    }
+  }
+
+  assert {
+    condition     = azapi_resource.role_assignments["tenant"].body.properties.roleDefinitionId == "/subscriptions/11111111-1111-1111-1111-111111111111/providers/microsoft.authorization/roledefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7"
+    error_message = "A tenant-level role definition ID must be sent qualified with the parent_id subscription on the host assignment, the form Azure stores."
+  }
+
+  assert {
+    condition     = azapi_resource.role_assignments_public_ip["tenant"].body.properties.roleDefinitionId == azapi_resource.role_assignments["tenant"].body.properties.roleDefinitionId
+    error_message = "The public IP assignment must send the same subscription-qualified role definition ID."
+  }
+  providers = {
+    azapi = azapi
+
+    random = random
+  }
+}
+
+run "passes_management_group_role_ids_through" {
+  command = apply
+
+  variables {
+    role_assignments = {
+      mg = {
+        role_definition_id_or_name = "/providers/Microsoft.Management/managementGroups/mg-test/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000008"
+        principal_id               = "00000000-0000-0000-0000-000000000004"
+      }
+    }
+  }
+
+  assert {
+    condition     = azapi_resource.role_assignments["mg"].body.properties.roleDefinitionId == "/providers/microsoft.management/managementgroups/mg-test/providers/microsoft.authorization/roledefinitions/00000000-0000-0000-0000-000000000008"
+    error_message = "Only tenant-level role definition IDs are qualified; a management group role definition ID must pass through unchanged."
+  }
+  providers = {
+    azapi = azapi
+
+    random = random
+  }
+}
+
 run "fails_the_plan_when_a_role_name_does_not_resolve" {
   command = plan
 

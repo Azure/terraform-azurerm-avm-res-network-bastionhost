@@ -81,4 +81,12 @@ module "azure_bastion" {
   ip_configuration = {
     subnet_id = module.virtualnetwork.subnets["AzureBastionSubnet"].resource_id
   }
+  # A tenant-level role definition ID, which Azure stores qualified with the subscription.
+  # The E2E idempotency plan fails if this replaces the assignment on the host or its public IP.
+  role_assignments = {
+    reader = {
+      role_definition_id_or_name = "/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7"
+      principal_id               = data.azapi_client_config.current.object_id
+    }
+  }
 }
