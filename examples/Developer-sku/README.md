@@ -64,7 +64,7 @@ resource "azapi_resource" "rg" {
 
 module "virtualnetwork" {
   source  = "Azure/avm-res-network-virtualnetwork/azurerm"
-  version = "= 0.22.2"
+  version = "0.23.0"
 
   location         = azapi_resource.rg.location
   parent_id        = azapi_resource.rg.id
@@ -159,7 +159,7 @@ Version: 0.3.0
 
 Source: Azure/avm-res-network-virtualnetwork/azurerm
 
-Version: = 0.22.2
+Version: 0.23.0
 
 <!-- markdownlint-disable-next-line MD041 -->
 ## Data Collection
