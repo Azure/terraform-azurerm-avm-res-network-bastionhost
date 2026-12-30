@@ -77,6 +77,20 @@ module "azure_bastion" {
 > `zones` (default `["1", "2", "3"]`). The module enforces that with a
 > `lifecycle.precondition` rather than letting ARM reject the deployment.
 
+### Changing the public IP address
+
+Azure does not support [changing the public IP address of an existing Bastion host](https://learn.microsoft.com/azure/virtual-network/ip-services/configure-public-ip-bastion).
+The module replaces the host when you rename the public IP address that it
+creates, supply another `public_ip_address_id`, switch between a created and a
+supplied address, or move to a private-only host. Connections through the host
+are interrupted until the new host is ready. A `public_ip_address_id` that
+differs only in letter case does not replace the host. An ID that is only known
+after apply replaces it, even if the value ends up unchanged.
+
+The module compares the address with the one from the last apply. When you
+upgrade from v0.11.0 or earlier, apply the upgrade first and change the public
+IP address in a second apply.
+
 ## Upgrading from an AzureRM release
 
 This module is built on `Azure/azapi`. Most existing deployments move state to
