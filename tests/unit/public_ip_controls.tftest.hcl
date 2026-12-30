@@ -52,8 +52,8 @@ run "created_ip_defaults" {
     error_message = "The child ignore paths must default to empty lists."
   }
   assert {
-    condition     = local.ignore_body_changes.network_bastion_hosts == null
-    error_message = "Empty parent ignore paths must still collapse to null."
+    condition     = length(var.ignore_body_changes.network_bastion_hosts) == 0
+    error_message = "The parent ignore paths must default to an empty list."
   }
   providers = {
     azapi = azapi

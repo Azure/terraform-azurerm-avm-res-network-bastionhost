@@ -56,7 +56,7 @@ resource "azapi_resource" "lock" {
       notes = local.lock_notes
     }
   }
-  ignore_body_changes    = local.ignore_body_changes.authorization_locks
+  ignore_body_changes    = length(var.ignore_body_changes.authorization_locks) > 0 ? var.ignore_body_changes.authorization_locks : null
   response_export_values = []
   retry                  = var.retry
 
@@ -90,7 +90,7 @@ resource "azapi_resource" "lock_public_ip" {
       notes = local.lock_notes
     }
   }
-  ignore_body_changes    = local.ignore_body_changes.authorization_locks
+  ignore_body_changes    = length(var.ignore_body_changes.authorization_locks) > 0 ? var.ignore_body_changes.authorization_locks : null
   response_export_values = []
   retry                  = var.retry
 
@@ -126,7 +126,7 @@ resource "azapi_resource" "role_assignments" {
   body = {
     properties = local.role_assignment_properties[each.key]
   }
-  ignore_body_changes = local.ignore_body_changes.authorization_role_assignments
+  ignore_body_changes = length(var.ignore_body_changes.authorization_role_assignments) > 0 ? var.ignore_body_changes.authorization_role_assignments : null
   # Keeps the configured casing after refresh, so Azure's casing cannot cause a replacement.
   ignore_casing        = true
   ignore_null_property = true
@@ -187,7 +187,7 @@ resource "azapi_resource" "role_assignments_public_ip" {
   body = {
     properties = local.role_assignment_properties_public_ip[each.key]
   }
-  ignore_body_changes  = local.ignore_body_changes.authorization_role_assignments
+  ignore_body_changes  = length(var.ignore_body_changes.authorization_role_assignments) > 0 ? var.ignore_body_changes.authorization_role_assignments : null
   ignore_casing        = true
   ignore_null_property = true
   replace_triggers_external_values = {
@@ -228,7 +228,7 @@ resource "azapi_resource" "diagnostic_settings" {
   parent_id            = local.bastion_resource_id
   type                 = var.resource_types.insights_diagnostic_settings
   body                 = each.value.body
-  ignore_body_changes  = local.ignore_body_changes.insights_diagnostic_settings
+  ignore_body_changes  = length(var.ignore_body_changes.insights_diagnostic_settings) > 0 ? var.ignore_body_changes.insights_diagnostic_settings : null
   ignore_null_property = true
   # ARM returns both log category groups (`allLogs` and `audit`), but only the enabled one is
   # sent. `ignore_null_property` does not cover that extra list member, so without these two
