@@ -1,0 +1,78 @@
+terraform {
+  required_version = ">= 1.9, < 2.0"
+
+  required_providers {
+    azapi = {
+      source  = "Azure/azapi"
+      version = "~> 2.12"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.5"
+    }
+  }
+}
+
+provider "azapi" {
+
+}
+
+# Regions with zone-redundant Bastion, because the module deploys to three zones by default.
+locals {
+  regions = [
+    "Canada Central", "North Europe", "South Africa North", "Australia East",
+    "Central US", "Sweden Central", "Israel Central", "Korea Central",
+    "East US", "UK South",
+    "East US 2", "West Europe",
+    "West US 2", "Norway East", "Italy North",
+    "Mexico Central", "Spain Central"
+  ]
+}
+
+resource "random_integer" "region" {
+  max = length(local.regions) - 1
+  min = 0
+}
+
+module "naming" {
+  source  = "Azure/avm-utl-naming/azure"
+  version = "0.3.0"
+}
+
+data "azapi_client_config" "current" {}
+
+resource "azapi_resource" "rg" {
+  location  = element(local.regions, random_integer.region.result)
+  name      = module.naming.resource_group.name_unique
+  parent_id = "/subscriptions/${data.azapi_client_config.current.subscription_id}"
+  type      = "Microsoft.Resources/resourceGroups@2021-04-01"
+}
+
+module "virtualnetwork" {
+  source  = "Azure/avm-res-network-virtualnetwork/azurerm"
+  version = "= 0.22.2"
+
+  location         = azapi_resource.rg.location
+  parent_id        = azapi_resource.rg.id
+  address_space    = ["10.0.0.0/16"]
+  enable_telemetry = var.enable_telemetry
+  name             = module.naming.virtual_network.name_unique
+  subnets = {
+    AzureBastionSubnet = {
+      name             = "AzureBastionSubnet"
+      address_prefixes = ["10.0.0.0/24"]
+    }
+  }
+}
+
+module "azure_bastion" {
+  source = "../../"
+
+  location         = azapi_resource.rg.location
+  name             = module.naming.bastion_host.name_unique
+  parent_id        = azapi_resource.rg.id
+  enable_telemetry = var.enable_telemetry
+  ip_configuration = {
+    subnet_id = module.virtualnetwork.subnets["AzureBastionSubnet"].resource_id
+  }
+}
