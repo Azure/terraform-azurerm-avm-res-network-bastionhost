@@ -86,8 +86,12 @@ The module replaces the host when you rename the public IP address that it
 creates, supply another `public_ip_address_id`, switch between a created and a
 supplied address, or move to a private-only host. Connections through the host
 are interrupted until the new host is ready. A `public_ip_address_id` that
-differs only in letter case does not replace the host. An ID that is only known
-after apply replaces it, even if the value ends up unchanged.
+differs only in letter case does not replace the host.
+
+An ID that is only known after apply replaces the host, because Terraform can't
+tell whether it is the same address. That is right when you replace your own
+public IP address. To avoid it in other cases, pass the `id` of the public IP
+address resource and not of a data source with `depends_on`.
 
 The module compares the address with the one from the last apply. When you
 upgrade from v0.11.0 or earlier, apply the upgrade first and change the public
