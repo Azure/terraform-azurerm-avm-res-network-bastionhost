@@ -114,12 +114,6 @@ locals {
       delete = local.timeouts_input.delete != null ? local.timeouts_input.delete : "60m"
     }
   }
-
-  # `azapi_resource` distinguishes `[]` from `null`; only `null` means "ignore nothing".
-  ignore_body_changes = {
-    for key, paths in var.ignore_body_changes : key => length(paths) > 0 ? paths : null
-    if key != "public_ip_address"
-  }
 }
 
 locals {

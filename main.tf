@@ -44,7 +44,7 @@ resource "azapi_resource" "bastion" {
       scaleUnits = var.scale_units
     }
   }
-  ignore_body_changes = local.ignore_body_changes.network_bastion_hosts
+  ignore_body_changes = length(var.ignore_body_changes.network_bastion_hosts) > 0 ? var.ignore_body_changes.network_bastion_hosts : null
   # `sku` is a replace trigger. After a `moved` adoption its state value is null, so the
   # first plan is an in-place update (a full PUT of today's body) and later `sku` changes
   # replace. AzureRM replaced only on a downgrade; this replaces on any change, as v0.7.0 did.
@@ -91,7 +91,7 @@ resource "azapi_resource" "bastion_developer" {
       }
     }
   }
-  ignore_body_changes    = local.ignore_body_changes.network_bastion_hosts
+  ignore_body_changes    = length(var.ignore_body_changes.network_bastion_hosts) > 0 ? var.ignore_body_changes.network_bastion_hosts : null
   response_export_values = ["properties.dnsName"]
   retry                  = var.retry
   tags                   = var.tags
