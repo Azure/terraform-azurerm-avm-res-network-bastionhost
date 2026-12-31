@@ -123,6 +123,13 @@ locals {
 }
 
 locals {
+  # Only the supplied ID is lowercased: AzAPI replaces a created public IP on any change of its name.
+  public_ip_identity = var.ip_configuration == null ? null : (
+    var.ip_configuration.create_public_ip ? "created:${coalesce(var.ip_configuration.public_ip_address_name, "pip-${var.name}")}" :
+    var.ip_configuration.public_ip_address_id != null ? "supplied:${lower(var.ip_configuration.public_ip_address_id)}" :
+    "none"
+  )
+
   public_ip_resource_id = length(module.public_ip_address) == 0 ? (length(data.azapi_resource.public_ip) == 0 ? null : { id = data.azapi_resource.public_ip[0].id }) : { id = module.public_ip_address[0].resource_id }
 
   # Zones of the public IP for the precondition on the Bastion writer. AzAPI returns the raw

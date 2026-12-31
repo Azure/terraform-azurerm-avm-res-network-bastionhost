@@ -79,6 +79,24 @@ module "azure_bastion" {
 > `zones` (default `["1", "2", "3"]`). The module enforces that with a
 > `lifecycle.precondition` rather than letting ARM reject the deployment.
 
+### Changing the public IP address
+
+Azure does not support [changing the public IP address of an existing Bastion host](https://learn.microsoft.com/azure/virtual-network/ip-services/configure-public-ip-bastion).
+The module replaces the host when you rename the public IP address that it
+creates, supply another `public_ip_address_id`, switch between a created and a
+supplied address, or move to a private-only host. Connections through the host
+are interrupted until the new host is ready. A `public_ip_address_id` that
+differs only in letter case does not replace the host.
+
+An ID that is only known after apply replaces the host, because Terraform can't
+tell whether it is the same address. That is right when you replace your own
+public IP address. To avoid it in other cases, pass the `id` of the public IP
+address resource and not of a data source with `depends_on`.
+
+The module compares the address with the one from the last apply. When you
+upgrade from v0.11.0 or earlier, apply the upgrade first and change the public
+IP address in a second apply.
+
 ## Upgrading from an AzureRM release
 
 This module is built on `Azure/azapi`. Most existing deployments move state to
@@ -206,6 +224,7 @@ The following resources are used by this module:
 - [azapi_resource.role_assignments](https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/resource) (resource)
 - [azapi_resource.role_assignments_public_ip](https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/resource) (resource)
 - [azapi_resource.telemetry](https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/resource) (resource)
+- [terraform_data.public_ip](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) (resource)
 - [terraform_data.telemetry](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) (resource)
 - [azapi_client_config.telemetry](https://registry.terraform.io/providers/Azure/azapi/latest/docs/data-sources/client_config) (data source)
 - [azapi_resource.public_ip](https://registry.terraform.io/providers/Azure/azapi/latest/docs/data-sources/resource) (data source)
@@ -359,6 +378,8 @@ Description: The IP configuration for the Azure Bastion Host.
 - `public_ip_merge_with_module_tags` - If set to true, the public IP tags will be merged with the module's tags. If set to false, only the `public_ip_tags` will be applied to the public IP address.
 - `public_ip_address_name` - The Name of the public IP address to create. Will be ignored if `public_ip_address_id` is set.
 - `public_ip_address_id` - The ID of the public IP address associated with the Azure Bastion Host. If Set, create\_public\_ip must be set to false.
+
+> Azure does not support changing the public IP address of an existing Bastion host. Changing `create_public_ip`, `public_ip_address_name` or `public_ip_address_id` therefore replaces the host, and connections through it are interrupted until the new host is ready.
 
 Type:
 

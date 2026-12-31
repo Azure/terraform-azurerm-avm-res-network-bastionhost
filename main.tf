@@ -65,11 +65,21 @@ resource "azapi_resource" "bastion" {
   }
 
   lifecycle {
+    # Azure does not support changing the public IP address of an existing Bastion host.
+    replace_triggered_by = [terraform_data.public_ip]
+
     precondition {
       condition     = var.private_only_enabled != true ? sort(local.public_ip_zone_config) == sort(var.zones) : true
       error_message = "The number of zones in the public IP address must match the number of zones in the Azure Bastion Host."
     }
   }
+}
+
+# `replace_triggers_refs` cannot do this: AzAPI skips it while the ID of a new public IP is unknown.
+resource "terraform_data" "public_ip" {
+  count = var.sku == "Developer" ? 0 : 1
+
+  input = local.public_ip_identity
 }
 
 # The Developer SKU Bastion host. Same ARM type, different writable surface:

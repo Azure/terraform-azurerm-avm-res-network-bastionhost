@@ -118,6 +118,8 @@ The IP configuration for the Azure Bastion Host.
 - `public_ip_merge_with_module_tags` - If set to true, the public IP tags will be merged with the module's tags. If set to false, only the `public_ip_tags` will be applied to the public IP address.
 - `public_ip_address_name` - The Name of the public IP address to create. Will be ignored if `public_ip_address_id` is set.
 - `public_ip_address_id` - The ID of the public IP address associated with the Azure Bastion Host. If Set, create_public_ip must be set to false.
+
+> Azure does not support changing the public IP address of an existing Bastion host. Changing `create_public_ip`, `public_ip_address_name` or `public_ip_address_id` therefore replaces the host, and connections through it are interrupted until the new host is ready.
 DESCRIPTION
 
   validation {
